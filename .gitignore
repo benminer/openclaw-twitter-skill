@@ -1,0 +1,6 @@
+node_modules/
+*.log
+x-skill
+twitter-credentials.json
+.DS_Store
+bun.lockb
