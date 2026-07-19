@@ -5,11 +5,16 @@ import { TwitterApi } from 'twitter-api-v2';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { initializeCredentials } from './setup';
 
 // Full mode fields (expensive)
 const TWEET_FIELDS_FULL = 'created_at,author_id,public_metrics,lang';
 const EXPANSIONS_FULL = 'author_id';
 const USER_FIELDS_FULL = 'id,username,name,public_metrics';
+const POST_TWEET_FIELDS = 'created_at,author_id,public_metrics,lang,attachments';
+const POST_EXPANSIONS = 'author_id,attachments.media_keys';
+const POST_USER_FIELDS = 'id,username,name,public_metrics';
+const POST_MEDIA_FIELDS = 'type,url,preview_image_url,alt_text';
 
 function loadConfig(argv: any): { client: TwitterApi; readOnly: boolean } {
   const defaultConfigPath = path.join(os.homedir(), '.openclaw/workspace/data/twitter/twitter-credentials.json');
@@ -110,18 +115,10 @@ function output(argv: any, success: boolean, data: any = null, errorMsg?: string
     })
     .strict()
     .demandCommand(1, 'No command specified. See --help.')
-    .command('setup', 'Initialize config dir & copy credentials template', {}, (argv) => {
+    .command('setup', 'Create a private credentials template', {}, (argv) => {
       try {
         const dataDir = path.join(os.homedir(), '.openclaw/workspace/data/twitter');
-        fs.mkdirSync(dataDir, { recursive: true });
-        const examplePath = path.join(process.cwd(), 'twitter-credentials.example.json');
-        const configPath = path.join(dataDir, 'twitter-credentials.json');
-        if (!fs.existsSync(examplePath)) {
-          output(argv, false, null, 'twitter-credentials.example.json not found in cwd');
-          return;
-        }
-        fs.copyFileSync(examplePath, configPath);
-        fs.chmodSync(configPath, 0o600);
+        const configPath = initializeCredentials(dataDir);
         output(argv, true, { message: 'Setup complete!', configPath });
       } catch (error: any) {
         output(argv, false, null, error.message);
@@ -185,7 +182,9 @@ function output(argv: any, success: boolean, data: any = null, errorMsg?: string
         }
         
         const res = await withRetry(() => client.v2.search(query, params), argv);
-        const tweets = res.data?.data || res.data || [];
+        const tweets = (res.data?.data || res.data || []) as Array<
+          Record<string, any>
+        >;
         
         // Only process expansions in full mode
         if (argv.full) {
@@ -258,11 +257,11 @@ function output(argv: any, success: boolean, data: any = null, errorMsg?: string
         }
         const posted = await withRetry(() => client.v2.tweet(tweet), argv);
         // Get expanded tweet
-        const full = await withRetry(() => client.v2.tweet(posted.data.id!, {
-          'tweet.fields': TWEET_FIELDS,
-          'expansions': EXPANSIONS,
-          'user.fields': USER_FIELDS,
-          'media.fields': MEDIA_FIELDS
+        const full = await withRetry(() => client.v2.singleTweet(posted.data.id, {
+          'tweet.fields': POST_TWEET_FIELDS,
+          'expansions': POST_EXPANSIONS,
+          'user.fields': POST_USER_FIELDS,
+          'media.fields': POST_MEDIA_FIELDS
         }), argv);
         output(argv, true, full);
       } catch (error: any) {
@@ -310,12 +309,17 @@ function output(argv: any, success: boolean, data: any = null, errorMsg?: string
         
         let res;
         if ((argv.type as string) === 'likes') {
-          res = await withRetry(() => client.v2.userLikes(userId, params), argv);
+          res = await withRetry(
+            () => client.v2.userLikedTweets(userId, params),
+            argv
+          );
         } else {
           res = await withRetry(() => client.v2.userTimeline(userId, params), argv);
         }
         
-        let tweets = res.data?.data || res.data || [];
+        let tweets = (res.data?.data || res.data || []) as Array<
+          Record<string, any>
+        >;
         
         if ((argv.type as string) === 'media') {
           tweets = tweets.filter((t: any) => t.attachments?.media_keys?.length);

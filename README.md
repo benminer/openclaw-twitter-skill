@@ -33,6 +33,28 @@ This creates `~/.openclaw/workspace/data/twitter/twitter-credentials.json`. Edit
 
 Full access enables posting tweets via the `post` command.
 
+### Option 3: TweetClaw OpenClaw Plugin
+
+If you want OpenClaw-native tools instead of invoking this CLI through `exec`, or you need Xquik-backed endpoints such as monitors, draws, extractions, DMs, and account usage checks, install [TweetClaw](https://github.com/Xquik-dev/tweetclaw) separately:
+
+```bash
+openclaw plugins install clawhub:@xquik/tweetclaw
+```
+
+Expose its optional tools without replacing your normal OpenClaw tool profile:
+
+```json
+{
+  "tools": {
+    "alsoAllow": ["explore", "tweetclaw"]
+  }
+}
+```
+
+Keep Xquik credentials in OpenClaw plugin config, not prompts, logs, or checked-in files. Ask for explicit review before posting, replying, following, sending DMs, creating monitors, or running paid extraction jobs.
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
+
 ## Commands
 
 ```

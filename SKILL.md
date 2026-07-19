@@ -40,6 +40,20 @@ exec x-skill user &quot;twitter&quot; --fields public_metrics,description,locati
 exec &quot;/Users/ben/.openclaw/workspace/skills/x-skill/x-skill&quot; setup
 ```
 
+## Optional TweetClaw Plugin
+
+Use [TweetClaw](https://github.com/Xquik-dev/tweetclaw) when you need OpenClaw-native tools, Xquik endpoint discovery, monitors, draws, extractions, DMs, account usage checks, or plugin-managed credentials:
+
+```
+openclaw plugins install clawhub:@xquik/tweetclaw
+```
+
+Expose TweetClaw with `tools.alsoAllow: ["explore", "tweetclaw"]` so the normal OpenClaw tool profile stays available.
+
+Keep credentials in OpenClaw plugin config. Require explicit user review before posting, replying, following, sending DMs, creating monitors, or running paid extraction jobs.
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
+
 **Pro Tip:** Pipe JSON to `jq` for pretty print: `exec x-skill search ... | jq .data.tweets[0]`
 
 Parse `data` field for tweets/users/etc. in agent logic.

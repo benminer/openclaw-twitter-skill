@@ -3,7 +3,11 @@
   "version": "1.0.0",
   "main": "cli.ts",
   "bin": {"x-skill": "./cli.ts"},
-  "scripts": {"build": "bun build ./cli.ts --compile --outfile x-skill"},
+  "scripts": {
+    "build": "bun build ./cli.ts --compile --outfile x-skill",
+    "test": "bun test",
+    "typecheck": "bunx tsc --noEmit"
+  },
   "dependencies": {
     "yargs": "^17.7.2",
     "twitter-api-v2": "^1.16.0"
